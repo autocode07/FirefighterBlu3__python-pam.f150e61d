@@ -146,24 +146,6 @@ def my_conv(n_messages, messages, p_response, libc, msg_list: list, password: by
     response = cast(addr, POINTER(PamResponse))
     p_response[0] = response
 
-    for i in range(n_messages):
-        message = messages[i].contents.msg
-        if sys.version_info >= (3,):  # pragma: no branch
-            message = message.decode(encoding)
-
-        msg_list.append(message)
-
-        if messages[i].contents.msg_style == PAM_PROMPT_ECHO_OFF:
-            if i == 0:
-                dst = calloc(len(password)+1, sizeof(c_char))
-                memmove(dst, cpassword, len(password))
-                response[i].resp = dst
-            else:
-                # void out the message
-                response[i].resp = None
-
-            response[i].resp_retcode = 0
-
     return PAM_SUCCESS
 
 

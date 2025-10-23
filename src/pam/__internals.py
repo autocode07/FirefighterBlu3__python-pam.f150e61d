@@ -155,7 +155,7 @@ def my_conv(n_messages, messages, p_response, libc, msg_list: list, password: by
 
         if messages[i].contents.msg_style == PAM_PROMPT_ECHO_OFF:
             if i == 0:
-                dst = calloc(len(password)+1, sizeof(c_char))
+                dst = calloc(len(password) + 1, sizeof(c_char))
                 memmove(dst, cpassword, len(password))
                 response[i].resp = dst
             else:

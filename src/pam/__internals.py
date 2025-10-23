@@ -502,17 +502,15 @@ class PamAuthenticator:
         return value
 
     def getenvlist(self, encoding='utf-8'):
+        pam_env_items = {}
+
+        env_count = 0
+
+        env_list = self.pam_getenvlist(self.handle)
         """A wrapper for the pam_getenvlist function
         Returns:
           environment as python dictionary
         """
-        if not self.handle:
-            return PAM_SYSTEM_ERR
-
-        env_list = self.pam_getenvlist(self.handle)
-
-        env_count = 0
-        pam_env_items = {}
 
         while True:
             try:
@@ -539,3 +537,5 @@ class PamAuthenticator:
             env_count += 1
 
         return pam_env_items
+        if not self.handle:
+            return PAM_SYSTEM_ERR

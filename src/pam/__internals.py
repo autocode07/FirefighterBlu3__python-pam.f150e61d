@@ -196,13 +196,6 @@ class PamAuthenticator:
         self.calloc.restype = c_void_p
         self.calloc.argtypes = [c_size_t, c_size_t]
 
-        # bug #6 (@NIPE-SYSTEMS), some libpam versions don't include this
-        # function
-        if hasattr(libpam, 'pam_end'):  # pragma: no branch
-            self.pam_end = libpam.pam_end
-            self.pam_end.restype = c_int
-            self.pam_end.argtypes = [PamHandle, c_int]
-
         self.pam_start = libpam.pam_start
         self.pam_start.restype = c_int
         self.pam_start.argtypes = [c_char_p, c_char_p, POINTER(PamConv),

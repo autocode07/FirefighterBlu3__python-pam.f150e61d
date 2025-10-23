@@ -94,8 +94,9 @@ class PamHandle(Structure):
     _fields_ = [("handle", c_void_p)]
 
     def __init__(self):
-        super().__init__()
-        self.handle = 0
+        """TODO: Implement this function"""
+        Structure.__init__(self)
+        self.handle = None
 
     def __repr__(self):
         return f"<PamHandle {self.handle}>"

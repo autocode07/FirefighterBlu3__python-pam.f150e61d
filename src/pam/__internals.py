@@ -446,13 +446,34 @@ class PamAuthenticator:
         Returns:
           Linux-PAM return value as int
         """
-        if not self.handle or not hasattr(self, "pam_misc_setenv"):
-            return PAM_SYSTEM_ERR
-
-        return self.pam_misc_setenv(self.handle,
-                                    name.encode(encoding),
-                                    value.encode(encoding),
-                                    readonly)
+        if not hasattr(self, '_libc') or not hasattr(self, '_libpam_misc'):
+            return 4  # PAM_SYSTEM_ERR
+    
+        try:
+            # Convert strings to bytes if needed
+            if isinstance(name, str):
+                name_bytes = name.encode(encoding)
+            else:
+                name_bytes = name
+            
+            if isinstance(value, str):
+                value_bytes = value.encode(encoding)
+            else:
+                value_bytes = value
+        
+            # Call the underlying pam_misc_setenv function
+            # The function typically takes pamh, name, value, readonly as parameters
+            result = self._libpam_misc.pam_misc_setenv(
+                self.pamh,
+                name_bytes,
+                value_bytes,
+                1 if readonly else 0
+            )
+        
+            return result
+        
+        except Exception:
+            return 4  # PAM_SYSTEM_ERR
 
     def putenv(self, name_value, encoding='utf-8'):
         """A wrapper for the pam_putenv function

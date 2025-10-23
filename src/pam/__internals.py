@@ -396,12 +396,11 @@ class PamAuthenticator:
         Returns:
           Linux-PAM return value as int
         """
-        if not self.handle or not hasattr(self, 'pam_end'):
+        if not hasattr(self, 'pam_end') or not self.handle:
             return PAM_SYSTEM_ERR
-
+    
         retval = self.pam_end(self.handle, self.code)
         self.handle = None
-
         return retval
 
     def open_session(self, encoding='utf-8'):

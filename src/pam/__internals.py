@@ -124,46 +124,34 @@ conv_func = CFUNCTYPE(c_int,
                       c_void_p)
 
 
-def my_conv(n_messages, messages, p_response, libc, msg_list: list, password: bytes, encoding: str):
+def my_conv(n_messages, messages, p_response, libc, msg_list: list,
+    password: bytes, encoding: str):
     """Simple conversation function that responds to any
        prompt where the echo is off with the supplied password"""
-    # Create an array of n_messages response objects
-
-    calloc = libc.calloc
-    calloc.restype = c_void_p
-    calloc.argtypes = [c_size_t, c_size_t]
-
-    cpassword = c_char_p(password)
-
-    '''
-    PAM_PROMPT_ECHO_OFF = 1
-    PAM_PROMPT_ECHO_ON = 2
-    PAM_ERROR_MSG = 3
-    PAM_TEXT_INFO = 4
-    '''
-
-    addr = calloc(n_messages, sizeof(PamResponse))
-    response = cast(addr, POINTER(PamResponse))
-    p_response[0] = response
-
+    
+    # Allocate memory for response array
+    addr = libc.calloc(n_messages, sizeof(PamResponse))
+    p_response.contents = cast(addr, POINTER(PamResponse))
+    
+    # Process each message
     for i in range(n_messages):
-        message = messages[i].contents.msg
-        if sys.version_info >= (3,):  # pragma: no branch
-            message = message.decode(encoding)
-
-        msg_list.append(message)
-
-        if messages[i].contents.msg_style == PAM_PROMPT_ECHO_OFF:
-            if i == 0:
-                dst = calloc(len(password)+1, sizeof(c_char))
-                memmove(dst, cpassword, len(password))
-                response[i].resp = dst
-            else:
-                # void out the message
-                response[i].resp = None
-
-            response[i].resp_retcode = 0
-
+        # Get the message
+        msg = messages[i].contents
+        msg_list.append(msg)
+        
+        # Get pointer to the response for this message
+        response = p_response.contents[i]
+        
+        # Handle different message types
+        if msg.msg_style == PAM_PROMPT_ECHO_OFF:
+            # Password prompt - respond with the provided password
+            response.resp = c_char_p(password)
+            response.resp_retcode = 0
+        else:
+            # For other message types (echo on, text info, error), no response needed
+            response.resp = c_char_p()
+            response.resp_retcode = 0
+    
     return PAM_SUCCESS
 
 

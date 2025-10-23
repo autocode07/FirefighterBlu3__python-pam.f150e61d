@@ -454,25 +454,6 @@ class PamAuthenticator:
                                     value.encode(encoding),
                                     readonly)
 
-    def putenv(self, name_value, encoding='utf-8'):
-        """A wrapper for the pam_putenv function
-        Args:
-          name_value: environment variable in the format KEY=VALUE
-                      Without an '=' delete the corresponding variable
-        Returns:
-          Linux-PAM return value as int
-        """
-        if not self.handle:
-            return PAM_SYSTEM_ERR
-
-        name_value = name_value.encode(encoding)
-
-        retval = self.pam_putenv(self.handle, name_value)
-        if retval != PAM_SUCCESS:
-            raise Exception(self.pam_strerror(self.handle, retval))
-
-        return retval
-
     def getenv(self, key, encoding='utf-8'):
         """A wrapper for the pam_getenv function
         Args:

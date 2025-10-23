@@ -512,7 +512,6 @@ class PamAuthenticator:
         env_list = self.pam_getenvlist(self.handle)
 
         env_count = 0
-        pam_env_items = {}
 
         while True:
             try:
@@ -523,19 +522,15 @@ class PamAuthenticator:
             if not item:
                 # end of the list
                 break
-
-            env_item = item
             if sys.version_info >= (3,):  # pragma: no branch
                 env_item = env_item.decode(encoding)
 
             try:
-                pam_key, pam_value = env_item.split("=", 1)
+                pass
             except ValueError:  # pragma: no cover
                 # Incorrectly formatted envlist item
                 pass
             else:
                 pam_env_items[pam_key] = pam_value
-
-            env_count += 1
 
         return pam_env_items

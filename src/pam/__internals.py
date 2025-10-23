@@ -515,10 +515,6 @@ class PamAuthenticator:
         pam_env_items = {}
 
         while True:
-            try:
-                item = env_list[env_count]
-            except IndexError:  # pragma: no cover
-                break
 
             if not item:
                 # end of the list
